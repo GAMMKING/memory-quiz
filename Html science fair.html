@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Memory Test</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@700&display=swap');
+
+body {
+    margin: 0;
+    font-family: 'Arial', sans-serif;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+    background: black;
+    color: white;
+    position: relative;
+}
+
+/* Fancy dynamic stars using CSS animations */
+.star {
+    position: absolute;
+    border-radius: 50%;
+    background: white;
+    animation: twinkle linear infinite;
+}
+
+@keyframes twinkle {
+    0% { opacity: 0; transform: scale(0.5); }
+    50% { opacity: 1; transform: scale(1.5); }
+    100% { opacity: 0; transform: scale(0.5); }
+}
+
+@keyframes moveStars {
+    0% { transform: translateY(0) translateX(0); }
+    100% { transform: translateY(-2000px) translateX(-1000px); }
+}
+
+/* Orange container */
+.container{
+    background: #ff7f50;
+    padding:35px;
+    border-radius:14px;
+    width:700px;
+    box-shadow:0 10px 30px rgba(0,0,0,0.5);
+    position: relative;
+    z-index: 1;
+    color:white;
+    transition: all 0.5s ease;
+    text-align:center;
+}
+
+h1, h3{
+    font-family: 'Orbitron', sans-serif;
+    letter-spacing:1px;
+    text-shadow: 2px 2px 5px rgba(0,0,0,0.7);
+    transition: all 0.5s ease;
+}
+
+.step{
+    opacity:0;
+    transform: translateY(20px);
+    transition: all 0.6s ease;
+    display:none;
+}
+.step.active{
+    opacity:1;
+    transform: translateY(0);
+    display:block;
+}
+
+.progress-bar{
+    height:10px;
+    background:#ddd;
+    border-radius:10px;
+    margin-bottom:20px;
+}
+.progress{
+    height:10px;
+    width:0%;
+    background:#1a73e8;
+    border-radius:10px;
+    transition:.4s;
+}
+.timer{
+    font-size:24px;
+    font-weight:bold;
+    color:#d93025;
+    text-align:right;
+    text-shadow:1px 1px 2px black;
+}
+textarea,input{
+    width:100%;
+    padding:12px;
+    margin-top:10px;
+    border-radius:8px;
+    border:1px solid #ccc;
+    font-size:16px;
+}
+button{
+    margin-top:15px;
+    padding:12px;
+    width:100%;
+    border:none;
+    background:#1a73e8;
+    color:white;
+    border-radius:8px;
+    cursor:pointer;
+    font-weight:bold;
+    transition: 0.3s;
+}
+button:hover{
+    transform: scale(1.05);
+}
+.display{
+    font-size:20px;
+    margin:10px 0;
+}
+.grid{
+    font-family:monospace;
+    font-size:22px;
+}
+
+#startScreen{
+    position:absolute;
+    top:0; left:0; width:100%; height:100%;
+    background: rgba(0,0,0,0.8);
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+    z-index:2;
+}
+#startScreen h1{
+    font-size:60px;
+    margin-bottom:30px;
+}
+#startScreen button{
+    width:200px;
+}
+</style>
+</head>
+<body>
+
+<!-- Start Screen -->
+<div id="startScreen">
+    <h1>Memory Test</h1>
+    <button onclick="startQuiz()">Start</button>
+</div>
+
+<div class="container">
+<div class="progress-bar"><div class="progress" id="progress"></div></div>
+<form>
+
+<div class="step active" data-time="10">
+<div class="timer"><span class="time"></span></div>
+<h3>Memorize Words</h3>
+<div class="display">apple, train, blue, chair, river, dog, clock, mountain</div>
+</div>
+
+<div class="step" data-time="50">
+<div class="timer"><span class="time"></span></div>
+<h3>Recall Words</h3>
+<textarea id="words"></textarea>
+<button type="button" onclick="nextStep()">Next</button>
+</div>
+
+<div class="step" data-time="10">
+<div class="timer"><span class="time"></span></div>
+<h3>Memorize Numbers</h3>
+<div class="display">7 2 9 4 1 8 6</div>
+</div>
+
+<div class="step" data-time="50">
+<div class="timer"><span class="time"></span></div>
+<h3>Repeat Forward & Backward</h3>
+<input id="forward" placeholder="Forward">
+<input id="backward" placeholder="Backward">
+<button type="button" onclick="nextStep()">Next</button>
+</div>
+
+<div class="step" data-time="10">
+<div class="timer"><span class="time"></span></div>
+<h3>Memorize Pattern</h3>
+<div class="display grid">X O X<br>O X O<br>X O X</div>
+</div>
+
+<div class="step" data-time="50">
+<div class="timer"><span class="time"></span></div>
+<h3>Redraw Pattern</h3>
+<textarea id="pattern"></textarea>
+<button type="button" onclick="nextStep()">Next</button>
+</div>
+
+<div class="step" data-time="10">
+<div class="timer"><span class="time"></span></div>
+<h3>Memorize Sentence</h3>
+<div class="display">The small brown dog ran quickly through the quiet park.</div>
+</div>
+
+<div class="step" data-time="50">
+<div class="timer"><span class="time"></span></div>
+<h3>Rewrite Sentence</h3>
+<textarea id="sentence"></textarea>
+<button type="button" onclick="nextStep()">Next</button>
+</div>
+
+<div class="step" data-time="10">
+<div class="timer"><span class="time"></span></div>
+<h3>Memorize Scene</h3>
+<div class="display">Red car • Tree • Backpack • Sunset</div>
+</div>
+
+<div class="step" data-time="50">
+<div class="timer"><span class="time"></span></div>
+<h3>List Details</h3>
+<textarea id="visual"></textarea>
+<button type="button" onclick="finish()">Submit</button>
+</div>
+
+</form>
+</div>
+
+<script>
+let step = 0;
+const steps = document.querySelectorAll(".step");
+const progress = document.getElementById("progress");
+let timer;
+
+// Generate hundreds of stars
+for(let i=0;i<300;i++){
+    let star = document.createElement('div');
+    star.classList.add('star');
+    let size = Math.random()*2+1;
+    star.style.width = size+'px';
+    star.style.height = size+'px';
+    star.style.top = Math.random()*100+'%';
+    star.style.left = Math.random()*100+'%';
+    star.style.animationDuration = (Math.random()*5+2)+'s';
+    star.style.opacity = Math.random();
+    document.body.appendChild(star);
+}
+
+function startQuiz(){
+    document.getElementById('startScreen').style.display='none';
+    startTimer();
+}
+
+function startTimer(){
+    clearInterval(timer);
+    let timeLeft = parseInt(steps[step].dataset.time);
+    updateTimer(timeLeft);
+
+    timer = setInterval(()=>{
+        timeLeft--;
+        updateTimer(timeLeft);
+        if(timeLeft <= 0){
+            clearInterval(timer);
+            nextStep();
+        }
+    },1000);
+}
+
+function updateTimer(t){
+    const el = steps[step].querySelector(".time");
+    if(el) el.textContent = "Time: " + t;
+}
+
+function nextStep(){
+    clearInterval(timer);
+    steps[step].classList.remove("active");
+    step++;
+    if(step < steps.length){
+        steps[step].classList.add("active");
+        updateProgress();
+        startTimer();
+    }
+}
+
+function updateProgress(){
+    progress.style.width = (step/(steps.length-1))*100 + "%";
+}
+
+function finish(){
+    clearInterval(timer);
+    let score = 0;
+    let words = document.getElementById("words").value.toLowerCase();
+    ["apple","train","blue","chair","river","dog","clock","mountain"].forEach(w=>{ if(words.includes(w)) score++; });
+    if(document.getElementById("forward").value==="7294186") score++;
+    if(document.getElementById("backward").value==="6814927") score++;
+    if(document.getElementById("pattern").value.toUpperCase().includes("X")) score++;
+    let s="the small brown dog ran quickly through the quiet park.";
+    if(document.getElementById("sentence").value.toLowerCase().trim()===s) score++;
+    let v=document.getElementById("visual").value.toLowerCase();
+    ["red","car","tree","backpack","sunset"].forEach(k=>{ if(v.includes(k)) score++; });
+    let total = 15;
+
+    document.body.innerHTML = `
+    <div style="display:flex;justify-content:center;align-items:center;height:100vh;background:black;font-family:Arial;">
+        <div style="background:#ff7f50; padding:40px;border-radius:14px;width:600px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,0.5);">
+            <h1 style="font-size:40px;">Your Score</h1>
+            <h2 style="font-size:60px;color:#1a73e8;">${score} / ${total}</h2>
+            <canvas id="chart" style="max-width:400px;margin:20px auto;"></canvas>
+        </div>
+    </div>
+    `;
+    new Chart(document.getElementById("chart"),{
+        type:"pie",
+        data:{ labels:["Correct","Missed"], datasets:[{ data:[score, total-score] }] }
+    });
+}
+
+updateProgress();
+</script>
+</body>
+</html>
